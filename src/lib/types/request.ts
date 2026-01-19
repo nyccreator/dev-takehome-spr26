@@ -25,3 +25,12 @@ export interface EditStatusRequest {
   id: string;
   status: RequestStatus;
 }
+
+export interface BatchEditStatusRequest {
+  ids: string[];
+  status: RequestStatus;
+}
+
+export interface BatchDeleteRequest {
+  ids: string[];
+}

@@ -9,6 +9,8 @@ import {
   isValidStatus,
   validateCreateItemRequest,
   validateEditStatusRequest,
+  validateBatchEditStatusRequest,
+  validateBatchDeleteRequest,
 } from "@/lib/validation/requests";
 
 export async function getItemRequests(
@@ -47,9 +49,7 @@ export async function createNewRequest(request: any): Promise<ItemRequest> {
   return { _id: result.insertedId, ...newRequest } as ItemRequest;
 }
 
-export async function editStatusRequest(
-  request: any,
-): Promise<ItemRequest> {
+export async function editStatusRequest(request: any): Promise<ItemRequest> {
   const validatedRequest = validateEditStatusRequest(request);
   if (!validatedRequest) {
     throw new InvalidInputError("edit item request");
@@ -64,4 +64,33 @@ export async function editStatusRequest(
     throw new InvalidInputError("edit item ID");
   }
   return result as ItemRequest;
+}
+
+export async function batchEditStatusRequest(
+  request: any,
+): Promise<ItemRequest[]> {
+  const validatedRequest = validateBatchEditStatusRequest(request);
+  if (!validatedRequest) {
+    throw new InvalidInputError("batch edit request");
+  }
+  const requests = await getDatabaseConnection();
+  const objectIds = validatedRequest.ids.map((id) => new ObjectId(id));
+  await requests.updateMany(
+    { _id: { $in: objectIds } },
+    { $set: { status: validatedRequest.status, lastEditedDate: new Date() } },
+  );
+  const result = await requests.find({ _id: { $in: objectIds } }).toArray();
+  return result as ItemRequest[];
+}
+
+export async function batchDeleteRequest(request: any): Promise<ItemRequest[]> {
+  const validatedRequest = validateBatchDeleteRequest(request);
+  if (!validatedRequest) {
+    throw new InvalidInputError("batch delete request");
+  }
+  const requests = await getDatabaseConnection();
+  const objectIds = validatedRequest.ids.map((id) => new ObjectId(id));
+  const result = await requests.find({ _id: { $in: objectIds } }).toArray();
+  await requests.deleteMany({ _id: { $in: objectIds } });
+  return result as ItemRequest[];
 }

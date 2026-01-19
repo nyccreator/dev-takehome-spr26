@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // ^ disable rules because we are validating anys to make sure it conforms else erroring
 import {
+  BatchDeleteRequest,
+  BatchEditStatusRequest,
   CreateItemRequest,
   EditStatusRequest,
   RequestStatus,
@@ -68,4 +70,41 @@ export function validateEditStatusRequest(
     status: request.status,
   };
   return newEditStatusRequest;
+}
+
+function isValidIdArray(ids: any): ids is string[] {
+  return (
+    Array.isArray(ids) && ids.length > 0 && ids.every((id) => isValidId(id))
+  );
+}
+
+export function validateBatchEditStatusRequest(
+  request: any,
+): BatchEditStatusRequest | null {
+  if (!request.ids || !request.status) {
+    return null;
+  }
+  if (!isValidIdArray(request.ids) || !isValidStatus(request.status)) {
+    return null;
+  }
+  const newBatchEditRequest: BatchEditStatusRequest = {
+    ids: request.ids,
+    status: request.status,
+  };
+  return newBatchEditRequest;
+}
+
+export function validateBatchDeleteRequest(
+  request: any,
+): BatchDeleteRequest | null {
+  if (!request.ids) {
+    return null;
+  }
+  if (!isValidIdArray(request.ids)) {
+    return null;
+  }
+  const newBatchDeleteRequest: BatchDeleteRequest = {
+    ids: request.ids,
+  };
+  return newBatchDeleteRequest;
 }
