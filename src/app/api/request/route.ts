@@ -1,7 +1,25 @@
 import { ResponseType } from "@/lib/types/apiResponse";
 import { ServerResponseBuilder } from "@/lib/builders/serverResponseBuilder";
 import { InputException } from "@/lib/errors/inputExceptions";
-import { createNewRequest } from "@/server/requests";
+import { createNewRequest, getItemRequests } from "@/server/requests";
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const status = url.searchParams.get("status");
+  const page = parseInt(url.searchParams.get("page") || "1");
+  try {
+    const paginatedRequests = await getItemRequests(status, page);
+    return new Response(JSON.stringify(paginatedRequests), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    if (e instanceof InputException) {
+      return new ServerResponseBuilder(ResponseType.INVALID_INPUT).build();
+    }
+    return new ServerResponseBuilder(ResponseType.UNKNOWN_ERROR).build();
+  }
+}
 
 export async function PUT(request: Request) {
   try {

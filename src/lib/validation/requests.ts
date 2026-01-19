@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // ^ disable rules because we are validating anys to make sure it conforms else erroring
-import { CreateItemRequest } from "@/lib/types/request";
+import { CreateItemRequest, RequestStatus } from "@/lib/types/request";
 
 function isValidString(str: any, lower?: number, upper?: number): boolean {
   if (typeof str !== "string" || str.trim() == "") {
@@ -18,6 +18,13 @@ function isValidName(name: string): boolean {
 
 function isValidItemRequested(item: string): boolean {
   return isValidString(item, 2, 100);
+}
+
+export function isValidStatus(status: any): boolean {
+  return (
+    isValidString(status) &&
+    Object.values(RequestStatus).includes(status as RequestStatus)
+  );
 }
 
 export function validateCreateItemRequest(
