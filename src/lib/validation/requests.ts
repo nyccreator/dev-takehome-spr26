@@ -1,6 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // ^ disable rules because we are validating anys to make sure it conforms else erroring
-import { CreateItemRequest, RequestStatus } from "@/lib/types/request";
+import {
+  CreateItemRequest,
+  EditStatusRequest,
+  RequestStatus,
+} from "@/lib/types/request";
 
 function isValidString(str: any, lower?: number, upper?: number): boolean {
   if (typeof str !== "string" || str.trim() == "") {
@@ -27,6 +31,10 @@ export function isValidStatus(status: any): boolean {
   );
 }
 
+export function isValidId(id: any): boolean {
+  return typeof id === "string" && id.length > 0;
+}
+
 export function validateCreateItemRequest(
   request: any,
 ): CreateItemRequest | null {
@@ -44,4 +52,20 @@ export function validateCreateItemRequest(
     itemRequested: request.itemRequested,
   };
   return newCreateItemRequest;
+}
+
+export function validateEditStatusRequest(
+  request: any,
+): EditStatusRequest | null {
+  if (!request.id || !request.status) {
+    return null;
+  }
+  if (!isValidId(request.id) || !isValidStatus(request.status)) {
+    return null;
+  }
+  const newEditStatusRequest: EditStatusRequest = {
+    id: request.id,
+    status: request.status,
+  };
+  return newEditStatusRequest;
 }
